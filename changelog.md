@@ -1,3 +1,5 @@
+## Update to Minecraft 26.3
+
 ### Trash Cans 1.1.2a
 - Fixed missing texture for advancement backgrounds
 
