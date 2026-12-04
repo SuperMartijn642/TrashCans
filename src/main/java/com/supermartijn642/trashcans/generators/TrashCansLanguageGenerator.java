@@ -36,6 +36,7 @@ public class TrashCansLanguageGenerator extends LanguageGenerator {
         // Screen
         this.translation("trashcans.gui.item_trash_can.title", "Item Trash Can");
         this.translation("trashcans.gui.item_trash_can.filter", "Filter");
+        this.translation("trashcans.gui.item_trash_can.deleted_items", "Deleted Items");
         this.translation("trashcans.gui.item_trash_can.deleted_items.show", "Show deleted items");
         this.translation("trashcans.gui.item_trash_can.deleted_items.hide", "Hide deleted items");
         this.translation("trashcans.gui.liquid_trash_can.title", "Liquid Trash Can");
@@ -49,6 +50,9 @@ public class TrashCansLanguageGenerator extends LanguageGenerator {
         this.translation("trashcans.gui.energy_trash_can.check.off", "Unlimited");
         this.translation("trashcans.gui.energy_trash_can.value", "Max $number$ FE/t");
         this.translation("trashcans.gui.ultimate_trash_can.title", "Ultimate Trash Can");
+        this.translation("trashcans.gui.ultimate_trash_can.item_slot", "Item");
+        this.translation("trashcans.gui.ultimate_trash_can.liquid_slot", "Liquid");
+        this.translation("trashcans.gui.ultimate_trash_can.energy_slot", "Energy");
         this.translation("trashcans.gui.ultimate_trash_can.item_filter", "Item Filter");
         this.translation("trashcans.gui.ultimate_trash_can.liquid_filter", "Liquid Filter");
         this.translation("trashcans.gui.ultimate_trash_can.energy_limit", "Energy Transfer Limit");
