@@ -12,6 +12,7 @@ import mezz.jei.api.fabric.constants.FabricTypes;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -69,7 +70,7 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
         if(ingredient.getType() == VanillaTypes.ITEM_STACK)
             ingredientStack = ingredient.getIngredient(VanillaTypes.ITEM_STACK).get();
         else if(ingredient.getType() == FabricTypes.FLUID_STACK)
-            ingredientStack = ingredient.getIngredient(FabricTypes.FLUID_STACK).get().getFluidVariant().getFluid().getBucket().getDefaultInstance();
+            ingredientStack = new ItemStack(BuiltInRegistries.ITEM.getOrThrow(ingredient.getIngredient(FabricTypes.FLUID_STACK).get().getFluidVariant().getFluid().getBucket()));
 
         // Check whether the ingredient is applicable to a fluid filter
         ItemFilter filter = LiquidTrashCanFilters.createFilter(ingredientStack);
