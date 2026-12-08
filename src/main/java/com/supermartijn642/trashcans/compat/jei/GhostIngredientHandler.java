@@ -13,6 +13,7 @@ import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -70,7 +71,7 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
         if(ingredient.getType() == VanillaTypes.ITEM_STACK)
             ingredientStack = ingredient.getIngredient(VanillaTypes.ITEM_STACK).get();
         else if(ingredient.getType() == NeoForgeTypes.FLUID_STACK)
-            ingredientStack = ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).get().getFluid().getBucket().getDefaultInstance();
+            ingredientStack = new ItemStack(BuiltInRegistries.ITEM.getOrThrow(ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).get().getFluid().getBucket()));
         else if(Compatibility.MEKANISM.isGasStack(ingredient.getIngredient()))
             ingredientStack = Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient.getIngredient());
 

@@ -1,6 +1,8 @@
 package com.supermartijn642.trashcans.screen;
 
+import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.CustomSlot;
+import com.supermartijn642.core.gui.CustomSlotGroup;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCans;
 import net.minecraft.core.BlockPos;
@@ -40,6 +42,7 @@ public class ItemTrashCanContainer extends TrashCanContainer {
         );
 
         // Item filter
+        CustomSlotGroup filterGroup = CustomSlotGroup.create(TextComponents.translation("trashcans.gui.item_trash_can.filter").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         for(int column = 0; column < 9; column++){
             int slotIndex = column;
             this.addSlot(
@@ -47,11 +50,13 @@ public class ItemTrashCanContainer extends TrashCanContainer {
                     .position(8 + column * 18, 64)
                     .getter(() -> this.object.getItemFilter(slotIndex))
                     .canInsertExtract(false)
+                    .group(filterGroup)
                     .build().getVanillaSlot()
             );
         }
 
         // Deleted items
+        CustomSlotGroup deletedItemsGroup = CustomSlotGroup.create(TextComponents.translation("trashcans.gui.item_trash_can.deleted_items").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         List<CustomSlot> deletedItemSlots = new ArrayList<>(TrashCanBlockEntity.MAX_DELETED_ITEMS);
         for(int i = 0; i < TrashCanBlockEntity.MAX_DELETED_ITEMS; i++){
             int index = i;
@@ -80,6 +85,7 @@ public class ItemTrashCanContainer extends TrashCanContainer {
                             this.object.setDeletedItem(index, stack.copyWithCount(stack.getCount() - extracted));
                         return stack.copyWithCount(extracted);
                     })
+                    .group(deletedItemsGroup)
                     .build()
             );
         }

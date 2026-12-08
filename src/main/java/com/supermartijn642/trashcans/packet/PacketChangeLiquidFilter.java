@@ -29,7 +29,7 @@ public class PacketChangeLiquidFilter extends BlockEntityBasePacket<TrashCanBloc
     public void write(FriendlyByteBuf buffer){
         super.write(buffer);
         buffer.writeInt(this.filterSlot);
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, ((RegistryFriendlyByteBuf)buffer).registryAccess());
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, ((RegistryFriendlyByteBuf)buffer).registries());
         LiquidTrashCanFilters.write(this.filter, output);
         buffer.writeNbt(output.buildResult());
     }
@@ -38,7 +38,7 @@ public class PacketChangeLiquidFilter extends BlockEntityBasePacket<TrashCanBloc
     public void read(FriendlyByteBuf buffer){
         super.read(buffer);
         this.filterSlot = buffer.readInt();
-        this.filter = LiquidTrashCanFilters.read(TagValueInput.create(ProblemReporter.DISCARDING, ((RegistryFriendlyByteBuf)buffer).registryAccess(), buffer.readNbt()));
+        this.filter = LiquidTrashCanFilters.read(TagValueInput.create(ProblemReporter.DISCARDING, ((RegistryFriendlyByteBuf)buffer).registries(), buffer.readNbt()));
     }
 
     @Override

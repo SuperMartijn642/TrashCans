@@ -1,6 +1,8 @@
 package com.supermartijn642.trashcans.screen;
 
+import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.CustomSlot;
+import com.supermartijn642.core.gui.CustomSlotGroup;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCanResourceHandlers;
 import com.supermartijn642.trashcans.TrashCans;
@@ -40,6 +42,7 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                     return count;
                 })
                 .canExtract(false)
+                .narrationName(TextComponents.translation("trashcans.gui.ultimate_trash_can.item_slot").get())
                 .build().getVanillaSlot()
         );
         // Fluids
@@ -62,6 +65,7 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                     this.object.setFluidItem(stack.copyWithCount(stack.getCount() - amount));
                     return stack.copyWithCount(amount);
                 })
+                .narrationName(TextComponents.translation("trashcans.gui.ultimate_trash_can.liquid_slot").get())
                 .build().getVanillaSlot()
         );
         // Energy
@@ -84,10 +88,12 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                     this.object.setEnergyItem(stack.copyWithCount(stack.getCount() - amount));
                     return stack.copyWithCount(amount);
                 })
+                .narrationName(TextComponents.translation("trashcans.gui.ultimate_trash_can.energy_slot").get())
                 .build().getVanillaSlot()
         );
 
         // Item filter
+        CustomSlotGroup itemFilterGroup = CustomSlotGroup.create(TextComponents.translation("trashcans.gui.ultimate_trash_can.item_filter").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         for(int column = 0; column < 9; column++){
             int slotIndex = column;
             this.addSlot(
@@ -95,10 +101,12 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                     .position(8 + column * 18, 64)
                     .getter(() -> this.object.getItemFilter(slotIndex))
                     .canInsertExtract(false)
+                    .group(itemFilterGroup)
                     .build().getVanillaSlot()
             );
         }
         // Fluid filter
+        CustomSlotGroup fluidFilterGroup = CustomSlotGroup.create(TextComponents.translation("trashcans.gui.ultimate_trash_can.liquid_filter").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         for(int column = 0; column < 9; column++){
             int slotIndex = column;
             this.addSlot(
@@ -109,11 +117,13 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                         return filter == null ? ItemStack.EMPTY : filter.getRepresentingItem();
                     })
                     .canInsertExtract(false)
+                    .group(fluidFilterGroup)
                     .build().getVanillaSlot()
             );
         }
 
         // Deleted items
+        CustomSlotGroup deletedItemsGroup = CustomSlotGroup.create(TextComponents.translation("trashcans.gui.item_trash_can.deleted_items").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         List<CustomSlot> deletedItemSlots = new ArrayList<>(TrashCanBlockEntity.MAX_DELETED_ITEMS);
         for(int i = 0; i < TrashCanBlockEntity.MAX_DELETED_ITEMS; i++){
             int index = i;
@@ -142,6 +152,7 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                             this.object.setDeletedItem(index, stack.copyWithCount(stack.getCount() - extracted));
                         return stack.copyWithCount(extracted);
                     })
+                    .group(deletedItemsGroup)
                     .build()
             );
         }
