@@ -1,5 +1,6 @@
 package com.supermartijn642.trashcans.filter;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -46,7 +47,7 @@ public class FluidFilterManager implements IFilterManager {
 
         @Override
         public ItemStack getRepresentingItem(){
-            return new ItemStack(this.stack.getFluid().getBucket());
+            return new ItemStack(BuiltInRegistries.ITEM.getOrThrow(this.stack.getFluid().getBucket()));
         }
 
         @Override

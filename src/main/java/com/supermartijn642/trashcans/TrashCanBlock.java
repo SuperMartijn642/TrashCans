@@ -23,7 +23,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -57,7 +57,7 @@ public class TrashCanBlock extends BaseBlock implements EntityHoldingBlock, Simp
     private final BiFunction<Player,BlockPos,TrashCanContainer> containerProvider;
 
     public TrashCanBlock(Supplier<BaseBlockEntityType<?>> blockEntityType, BiFunction<Player,BlockPos,TrashCanContainer> containerProvider){
-        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(SoundType.METAL).destroyTime(1.5f).explosionResistance(6).requiresCorrectTool());
+        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(BlockSoundSets.METAL).destroyTime(1.5f).explosionResistance(6).requiresCorrectTool());
         this.blockEntityType = blockEntityType;
         this.containerProvider = containerProvider;
 
@@ -89,7 +89,7 @@ public class TrashCanBlock extends BaseBlock implements EntityHoldingBlock, Simp
 
     @Override
     public FluidState getFluidState(BlockState state){
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package com.supermartijn642.trashcans.screen;
 
+import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.CustomSlot;
+import com.supermartijn642.core.gui.CustomSlotGroup;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCanResourceHandlers;
 import com.supermartijn642.trashcans.TrashCans;
@@ -46,6 +48,7 @@ public class LiquidTrashCanContainer extends TrashCanContainer {
         );
 
         // liquid filter
+        CustomSlotGroup filterGroup = CustomSlotGroup.create(TextComponents.translation("trashcans.gui.liquid_trash_can.filter").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         for(int column = 0; column < 9; column++){
             int slotIndex = column;
             this.addSlot(
@@ -56,6 +59,7 @@ public class LiquidTrashCanContainer extends TrashCanContainer {
                         return filter == null ? ItemStack.EMPTY : filter.getRepresentingItem();
                     })
                     .canInsertExtract(false)
+                    .group(filterGroup)
                     .build().getVanillaSlot()
             );
         }
