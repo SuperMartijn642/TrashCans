@@ -18,6 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -297,6 +298,23 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
 
     public int getMaxEnergyInsertion(){
         return this.useEnergyLimit ? this.energyLimit : Integer.MAX_VALUE;
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state){
+        super.preRemoveSideEffects(pos, state);
+        this.dropSlotItems();
+    }
+
+    public void dropSlotItems(){
+        if(this.level == null || this.level.isClientSide)
+            return;
+        if(!this.liquidItem.isEmpty())
+            Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), this.liquidItem);
+        if(!this.energyItem.isEmpty())
+            Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), this.energyItem);
+        this.liquidItem = ItemStack.EMPTY;
+        this.energyItem = ItemStack.EMPTY;
     }
 
     @Override
