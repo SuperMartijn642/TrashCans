@@ -3,6 +3,7 @@ package com.supermartijn642.trashcans.compat.jei;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCans;
 import com.supermartijn642.trashcans.compat.Compatibility;
+import com.supermartijn642.trashcans.filter.FluidFilterManager;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import com.supermartijn642.trashcans.packet.PacketChangeItemFilter;
@@ -63,17 +64,8 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
             }
         }
 
-        // Get an item stack as representation for the ingredient
-        ItemStack ingredientStack = ItemStack.EMPTY;
-        if(ingredient instanceof ItemStack)
-            ingredientStack = (ItemStack)ingredient;
-        else if(ingredient instanceof FluidStack)
-            ingredientStack = ((FluidStack)ingredient).getRawFluid().getBucket().getDefaultInstance();
-        else if(Compatibility.MEKANISM.isGasStack(ingredient))
-            ingredientStack = Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient);
-
         // Check whether the ingredient is applicable to a fluid filter
-        ItemFilter filter = LiquidTrashCanFilters.createFilter(ingredientStack);
+        ItemFilter filter = createFluidFilter(ingredient);
         if(filter != null){
             // Add a target for each fluid filter slot
             for(int i = 0; i < fluidFilterSlots.size(); i++){
@@ -95,6 +87,16 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
 
         // Finally, return all created targets
         return targets;
+    }
+
+    private static ItemFilter createFluidFilter(Object ingredient){
+        if(ingredient instanceof ItemStack)
+            return LiquidTrashCanFilters.createFilter((ItemStack)ingredient);
+        if(ingredient instanceof FluidStack)
+            return FluidFilterManager.createFilter((FluidStack)ingredient);
+        if(Compatibility.MEKANISM.isGasStack(ingredient))
+            return LiquidTrashCanFilters.createFilter(Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient));
+        return null;
     }
 
     private static <I> Target<I> createTarget(Rect2i bounds, Consumer<I> acceptor){
