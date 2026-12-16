@@ -95,6 +95,16 @@ public class TrashCanBlock extends BaseBlock implements EntityHoldingBlock, IWat
     }
 
     @Override
+    public void onRemove(BlockState state, World level, BlockPos pos, BlockState newState, boolean isMoving){
+        if(state.getBlock() != newState.getBlock()){
+            TileEntity entity = level.getBlockEntity(pos);
+            if(entity instanceof TrashCanBlockEntity)
+                ((TrashCanBlockEntity)entity).dropSlotItems();
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateContainer.Builder<Block,BlockState> builder){
         builder.add(BlockStateProperties.WATERLOGGED);
     }

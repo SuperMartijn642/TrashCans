@@ -4,6 +4,7 @@ import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.TickableBlockEntity;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundNBT;
@@ -256,6 +257,17 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
 
     public int getMaxEnergyInsertion(){
         return this.useEnergyLimit ? this.energyLimit : Integer.MAX_VALUE;
+    }
+
+    public void dropSlotItems(){
+        if(this.level == null || this.level.isClientSide)
+            return;
+        if(!this.liquidItem.isEmpty())
+            InventoryHelper.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), this.liquidItem);
+        if(!this.energyItem.isEmpty())
+            InventoryHelper.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), this.energyItem);
+        this.liquidItem = ItemStack.EMPTY;
+        this.energyItem = ItemStack.EMPTY;
     }
 
     @Nonnull
