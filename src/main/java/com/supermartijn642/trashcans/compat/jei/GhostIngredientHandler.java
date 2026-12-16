@@ -3,6 +3,7 @@ package com.supermartijn642.trashcans.compat.jei;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCans;
 import com.supermartijn642.trashcans.compat.Compatibility;
+import com.supermartijn642.trashcans.filter.FluidFilterManager;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import com.supermartijn642.trashcans.packet.PacketChangeItemFilter;
@@ -15,6 +16,7 @@ import mezz.jei.api.neoforge.NeoForgeTypes;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,17 +67,8 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
             }
         }
 
-        // Get an item stack as representation for the ingredient
-        ItemStack ingredientStack = ItemStack.EMPTY;
-        if(ingredient.getType() == VanillaTypes.ITEM_STACK)
-            ingredientStack = ingredient.getIngredient(VanillaTypes.ITEM_STACK).get();
-        else if(ingredient.getType() == NeoForgeTypes.FLUID_STACK)
-            ingredientStack = ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).get().getFluid().getBucket().getDefaultInstance();
-        else if(Compatibility.MEKANISM.isGasStack(ingredient.getIngredient()))
-            ingredientStack = Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient.getIngredient());
-
         // Check whether the ingredient is applicable to a fluid filter
-        ItemFilter filter = LiquidTrashCanFilters.createFilter(ingredientStack);
+        ItemFilter filter = createFluidFilter(ingredient);
         if(filter != null){
             // Add a target for each fluid filter slot
             for(int i = 0; i < fluidFilterSlots.size(); i++){
@@ -97,6 +90,16 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
 
         // Finally, return all created targets
         return targets;
+    }
+
+    private static ItemFilter createFluidFilter(ITypedIngredient<?> ingredient){
+        if(ingredient.getType() == VanillaTypes.ITEM_STACK)
+            return LiquidTrashCanFilters.createFilter(ingredient.getIngredient(VanillaTypes.ITEM_STACK).get());
+        if(ingredient.getType() == NeoForgeTypes.FLUID_STACK)
+            return FluidFilterManager.createFilter(FluidResource.of(ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).get()));
+        if(Compatibility.MEKANISM.isGasStack(ingredient.getIngredient()))
+            return LiquidTrashCanFilters.createFilter(Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient.getIngredient()));
+        return null;
     }
 
     private static <I> Target<I> createTarget(Rect2i bounds, Consumer<I> acceptor){
