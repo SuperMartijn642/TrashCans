@@ -98,6 +98,13 @@ public class TrashCanBlock extends BaseBlock implements EntityHoldingBlock, Simp
     }
 
     @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving){
+        if(!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrashCanBlockEntity)
+            ((TrashCanBlockEntity)level.getBlockEntity(pos)).dropSlotItems();
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){
         builder.add(BlockStateProperties.WATERLOGGED);
     }
