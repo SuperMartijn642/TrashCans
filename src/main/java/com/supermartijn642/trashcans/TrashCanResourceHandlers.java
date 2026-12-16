@@ -16,6 +16,10 @@ public class TrashCanResourceHandlers {
         return false;
     }
 
+    public static boolean doesItemContainBlacklistedFluid(ItemStack stack){
+        return false;
+    }
+
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
         return false;
     }
