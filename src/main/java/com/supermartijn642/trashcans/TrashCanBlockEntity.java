@@ -65,7 +65,7 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
 
     @Override
     public void update(){
-        if(this.liquids && !this.liquidItem.isEmpty() && this.liquidItem.getItem() != Items.BUCKET){
+        if(this.liquids && !this.liquidItem.isEmpty() && this.liquidItem.getCount() == 1 && this.liquidItem.getItem() != Items.BUCKET){
             ContainerItemContext context = ContainerItemContext.withInitial(this.liquidItem);
             Storage<FluidVariant> storage = context.find(FluidStorage.ITEM);
             if(storage != null && storage.supportsExtraction()){
@@ -77,13 +77,16 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                     }
                     if(changed && (context.getItemVariant().isBlank() || context.getAmount() <= context.getItemVariant().getItem().getMaxStackSize())){
                         transaction.commit();
-                        this.liquidItem = context.getItemVariant().toStack((int)context.getAmount());
-                        this.dataChanged();
+                        ItemStack result = context.getItemVariant().toStack((int)context.getAmount());
+                        if(!ItemStack.matches(this.liquidItem, result)){
+                            this.liquidItem = result;
+                            this.dataChanged();
+                        }
                     }
                 }
             }
         }
-        if(this.energy && !this.energyItem.isEmpty()){
+        if(this.energy && !this.energyItem.isEmpty() && this.energyItem.getCount() == 1){
             ContainerItemContext context = ContainerItemContext.withInitial(this.energyItem);
             EnergyStorage storage = context.find(EnergyStorage.ITEM);
             if(storage != null && storage.supportsExtraction() && storage.getAmount() > 0){
@@ -91,8 +94,11 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                     boolean changed = storage.supportsExtraction() && storage.extract(storage.getAmount(), transaction) > 0;
                     if(changed && (context.getItemVariant().isBlank() || context.getAmount() <= context.getItemVariant().getItem().getMaxStackSize())){
                         transaction.commit();
-                        this.energyItem = context.getItemVariant().toStack((int)context.getAmount());
-                        this.dataChanged();
+                        ItemStack result = context.getItemVariant().toStack((int)context.getAmount());
+                        if(!ItemStack.matches(this.energyItem, result)){
+                            this.energyItem = result;
+                            this.dataChanged();
+                        }
                     }
                 }
             }
