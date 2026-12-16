@@ -2,6 +2,7 @@ package com.supermartijn642.trashcans.compat.jei;
 
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCans;
+import com.supermartijn642.trashcans.filter.FluidFilterManager;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import com.supermartijn642.trashcans.packet.PacketChangeItemFilter;
@@ -11,6 +12,7 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.fabric.constants.FabricTypes;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -64,15 +66,8 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
             }
         }
 
-        // Get an item stack as representation for the ingredient
-        ItemStack ingredientStack = ItemStack.EMPTY;
-        if(ingredient.getType() == VanillaTypes.ITEM_STACK)
-            ingredientStack = ingredient.getIngredient(VanillaTypes.ITEM_STACK).get();
-        else if(ingredient.getType() == FabricTypes.FLUID_STACK)
-            ingredientStack = ingredient.getIngredient(FabricTypes.FLUID_STACK).get().getFluid().getBucket().getDefaultInstance();
-
         // Check whether the ingredient is applicable to a fluid filter
-        ItemFilter filter = LiquidTrashCanFilters.createFilter(ingredientStack);
+        ItemFilter filter = createFluidFilter(ingredient);
         if(filter != null){
             // Add a target for each fluid filter slot
             for(int i = 0; i < fluidFilterSlots.size(); i++){
@@ -94,6 +89,14 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
 
         // Finally, return all created targets
         return targets;
+    }
+
+    private static ItemFilter createFluidFilter(ITypedIngredient<?> ingredient){
+        if(ingredient.getType() == VanillaTypes.ITEM_STACK)
+            return LiquidTrashCanFilters.createFilter(ingredient.getIngredient(VanillaTypes.ITEM_STACK).get());
+        if(ingredient.getType() == FabricTypes.FLUID_STACK)
+            return FluidFilterManager.createFilter(FluidVariant.of(ingredient.getIngredient(FabricTypes.FLUID_STACK).get().getFluid()));
+        return null;
     }
 
     private static <I> Target<I> createTarget(Rect2i bounds, Consumer<I> acceptor){
