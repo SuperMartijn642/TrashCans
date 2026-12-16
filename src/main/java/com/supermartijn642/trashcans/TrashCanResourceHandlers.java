@@ -26,6 +26,18 @@ public class TrashCanResourceHandlers {
         return Compatibility.MEKANISM.doesItemHaveGasStored(stack);
     }
 
+    public static boolean doesItemContainBlacklistedFluid(ItemStack stack){
+        IFluidHandlerItem handler = stack.getCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY).orElse(null);
+        if(handler != null){
+            for(int tank = 0; tank < handler.getTanks(); tank++){
+                FluidStack fluid = handler.getFluidInTank(tank);
+                if(!fluid.isEmpty() && fluid.getFluid().is(TrashCans.FLUID_BLACKLIST))
+                    return true;
+            }
+        }
+        return Compatibility.MEKANISM.doesItemHaveBlacklistedGasStored(stack);
+    }
+
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
         return stack.getCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY).isPresent()
             || Compatibility.MEKANISM.doesItemHaveGasHandler(stack);

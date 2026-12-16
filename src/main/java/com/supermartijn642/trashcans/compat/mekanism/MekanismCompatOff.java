@@ -21,6 +21,10 @@ public class MekanismCompatOff {
         return false;
     }
 
+    public boolean doesItemHaveBlacklistedGasStored(ItemStack stack){
+        return false;
+    }
+
     public boolean doesItemHaveGasHandler(ItemStack stack){
         return false;
     }
