@@ -79,7 +79,7 @@ public class TrashCans {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent e){
-        LiquidTrashCanFilters.register(new FluidFilterManager(), "fluid");
+        LiquidTrashCanFilters.register(new FluidFilterManager(), FluidFilterManager.FILTER_ID);
         Compatibility.init();
     }
 
