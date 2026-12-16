@@ -172,7 +172,7 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
 
     public boolean matchesItemFilter(ItemVariant resource){
         for(ItemStack filter : this.itemFilter){
-            if(!filter.isEmpty() && resource.matches(filter))
+            if(!filter.isEmpty() && resource.isOf(filter.getItem()))
                 return this.itemFilterWhitelist;
         }
         return !this.itemFilterWhitelist;
