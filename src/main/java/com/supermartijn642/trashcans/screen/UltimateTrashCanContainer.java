@@ -42,6 +42,10 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                     this.object.pushDeletedItem(s);
                     return count;
                 })
+                .setter(s -> {
+                    if(!s.isEmpty())
+                        this.object.pushDeletedItem(s.copy());
+                })
                 .canExtract(false)
                 .narrationName(TextComponents.translation("trashcans.gui.ultimate_trash_can.item_slot").get())
                 .build().getVanillaSlot()
