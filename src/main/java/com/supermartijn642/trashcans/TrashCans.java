@@ -90,7 +90,7 @@ public class TrashCans {
     }
 
     public void init(FMLCommonSetupEvent e){
-        LiquidTrashCanFilters.register(new FluidFilterManager(), "fluid");
+        LiquidTrashCanFilters.register(new FluidFilterManager(), FluidFilterManager.FILTER_ID);
         Compatibility.init();
     }
 
