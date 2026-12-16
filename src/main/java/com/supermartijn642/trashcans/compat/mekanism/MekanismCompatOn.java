@@ -1,20 +1,26 @@
 package com.supermartijn642.trashcans.compat.mekanism;
 
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
+import com.supermartijn642.trashcans.TrashCans;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import mekanism.api.Action;
+import mekanism.api.chemical.gas.Gas;
 import mekanism.api.chemical.gas.GasStack;
+import mekanism.api.chemical.gas.GasTags;
 import mekanism.api.chemical.gas.IGasHandler;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tags.Tag;
 import net.minecraftforge.common.capabilities.Capability;
 
 /**
  * Created 12/19/2020 by SuperMartijn642
  */
 public class MekanismCompatOn extends MekanismCompatOff {
+
+    private static final Tag<Gas> GAS_BLACKLIST = new GasTags.Wrapper(TrashCans.identifier("blacklist"));
 
     public MekanismCompatOn(){
         LiquidTrashCanFilters.register(new GasFilterManager(), "gas");
@@ -41,6 +47,18 @@ public class MekanismCompatOn extends MekanismCompatOff {
     }
 
     @Override
+    public boolean doesItemHaveBlacklistedGasStored(ItemStack stack){
+        return stack.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).filter(handler -> {
+            for(int i = 0; i < handler.getGasTankCount(); i++){
+                GasStack gas = handler.getGasInTank(i);
+                if(!gas.isEmpty() && GAS_BLACKLIST.contains(gas.getType()))
+                    return true;
+            }
+            return false;
+        }).isPresent();
+    }
+
+    @Override
     public boolean doesItemHaveGasHandler(ItemStack stack){
         return stack.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).isPresent();
     }
@@ -49,11 +67,13 @@ public class MekanismCompatOn extends MekanismCompatOff {
     public boolean drainGasFromItem(ItemStack stack){
         return stack.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).map(handler -> {
             boolean changed = false;
-            for(int tank = 0; tank < handler.getGasTankCount(); tank++)
-                if(!handler.getGasInTank(tank).isEmpty()){
-                    handler.extractGas(handler.getGasInTank(tank), Action.EXECUTE);
+            for(int tank = 0; tank < handler.getGasTankCount(); tank++){
+                GasStack gas = handler.getGasInTank(tank);
+                if(!gas.isEmpty() && !GAS_BLACKLIST.contains(gas.getType())){
+                    handler.extractGas(gas, Action.EXECUTE);
                     changed = true;
                 }
+            }
             return changed;
         }).orElse(false);
     }
@@ -82,6 +102,9 @@ public class MekanismCompatOn extends MekanismCompatOff {
 
             @Override
             public boolean isGasValid(int index, GasStack gas){
+                if(GAS_BLACKLIST.contains(gas.getType()))
+                    return false;
+
                 for(int i = 0; i < 9; i++){
                     ItemFilter filter = entity.getFluidFilter(i);
                     if(filter != null && filter.matches(gas))
