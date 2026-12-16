@@ -3,6 +3,7 @@ package com.supermartijn642.trashcans.screen;
 import com.supermartijn642.core.gui.CustomSlot;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCans;
+import com.supermartijn642.trashcans.TrashCansConfig;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.container.ClickType;
 import net.minecraft.inventory.container.Slot;
@@ -71,6 +72,7 @@ public class ItemTrashCanContainer extends TrashCanContainer {
                         }
                     })
                     .canInsert(false)
+                    .canExtract(TrashCansConfig.retrieveDeletedItems.get())
                     .extractor(amount -> {
                         ItemStack stack = this.object.getDeletedItem(index);
                         int extracted = Math.min(amount, Math.min(stack.getCount(), stack.getMaxStackSize()));
@@ -94,6 +96,11 @@ public class ItemTrashCanContainer extends TrashCanContainer {
     }
 
     @Override
+    protected boolean isDeletedItemSlot(int index){
+        return index >= 10 && index < 10 + TrashCanBlockEntity.MAX_DELETED_ITEMS;
+    }
+
+    @Override
     public ItemStack clicked(int index, int dragType, ClickType clickType, PlayerEntity player){
         if(!this.validateObjectOrClose())
             return ItemStack.EMPTY;
@@ -113,6 +120,8 @@ public class ItemTrashCanContainer extends TrashCanContainer {
         if(index >= 1 && index <= 9)
             this.object.setItemFilter(index - 1, this.player.inventory.getCarried());
         else if(index >= 10 && index < 10 + TrashCanBlockEntity.MAX_DELETED_ITEMS){
+            if(!TrashCansConfig.retrieveDeletedItems.get())
+                return ItemStack.EMPTY;
             ItemStack stack = this.object.getDeletedItem(index - 10).copy();
             if(this.moveItemStackTo(stack, 10 + TrashCanBlockEntity.MAX_DELETED_ITEMS, this.slots.size(), true)){
                 if(stack.isEmpty())
