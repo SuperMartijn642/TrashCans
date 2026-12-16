@@ -70,24 +70,24 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     @Override
     public void update(){
         if(this.liquids && !this.liquidItem.isEmpty() && this.liquidItem.getItem() != Items.BUCKET){
-//            this.liquidItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(fluidHandler -> { // TODO
-//                boolean changed = false;
-//                for(int tank = 0; tank < fluidHandler.getTanks(); tank++)
-//                    if(!fluidHandler.getFluidInTank(tank).isEmpty()){
-//                        fluidHandler.drain(fluidHandler.getFluidInTank(tank), IFluidHandler.FluidAction.EXECUTE);
-//                        changed = true;
-//                    }
-//                if(changed){
-//                    this.liquidItem = fluidHandler.getContainer();
-//                    this.dataChanged();
-//                }
-//            });
+            this.liquidItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(fluidHandler -> {
+                boolean changed = false;
+                for(int tank = 0; tank < fluidHandler.getTanks(); tank++)
+                    if(!fluidHandler.getFluidInTank(tank).isEmpty()){
+                        fluidHandler.drain(fluidHandler.getFluidInTank(tank), IFluidHandler.FluidAction.EXECUTE);
+                        changed = true;
+                    }
+                if(changed){
+                    this.liquidItem = fluidHandler.getContainer();
+                    this.dataChanged();
+                }
+            });
         }
         if(this.energy && !this.energyItem.isEmpty()){
-//            TrashCanBlockEntity.this.energyItem.getCapability(ForgeCapabilities.ENERGY).ifPresent(energyStorage -> { // TODO
-//                energyStorage.extractEnergy(energyStorage.getEnergyStored(), false);
-//                TrashCanBlockEntity.this.dataChanged();
-//            });
+            TrashCanBlockEntity.this.energyItem.getCapability(ForgeCapabilities.ENERGY).ifPresent(energyStorage -> {
+                if(energyStorage.extractEnergy(energyStorage.getEnergyStored(), false) > 0)
+                    TrashCanBlockEntity.this.dataChanged();
+            });
         }
     }
 
