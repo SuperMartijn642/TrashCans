@@ -36,6 +36,10 @@ public class ItemTrashCanContainer extends TrashCanContainer {
                     this.object.pushDeletedItem(s);
                     return count;
                 })
+                .setter(s -> {
+                    if(!s.isEmpty())
+                        this.object.pushDeletedItem(s.copy());
+                })
                 .canExtract(false)
                 .build().getVanillaSlot()
         );
