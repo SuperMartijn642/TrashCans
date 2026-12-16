@@ -89,11 +89,13 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
         if(this.liquids && !this.liquidItem.isEmpty() && this.liquidItem.getItem() != Items.BUCKET){
             this.liquidItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(fluidHandler -> {
                 boolean changed = false;
-                for(int tank = 0; tank < fluidHandler.getTanks(); tank++)
-                    if(!fluidHandler.getFluidInTank(tank).isEmpty()){
-                        fluidHandler.drain(fluidHandler.getFluidInTank(tank), IFluidHandler.FluidAction.EXECUTE);
+                for(int tank = 0; tank < fluidHandler.getTanks(); tank++){
+                    FluidStack fluid = fluidHandler.getFluidInTank(tank);
+                    if(!fluid.isEmpty() && !fluid.getFluid().builtInRegistryHolder().is(TrashCans.FLUID_BLACKLIST)){
+                        fluidHandler.drain(fluid, IFluidHandler.FluidAction.EXECUTE);
                         changed = true;
                     }
+                }
                 if(changed){
                     this.liquidItem = fluidHandler.getContainer();
                     this.dataChanged();
@@ -128,6 +130,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     }
 
     public boolean matchesItemFilter(ItemStack stack){
+        if(stack.is(TrashCans.ITEM_BLACKLIST))
+            return false;
         for(ItemStack filter : this.itemFilter){
             if(!filter.isEmpty() && ItemStack.isSameItem(stack, filter))
                 return this.itemFilterWhitelist;
@@ -217,6 +221,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     }
 
     public boolean matchesFluidFilter(ItemStack stack){
+        if(TrashCanResourceHandlers.doesItemContainBlacklistedFluid(stack))
+            return false;
         for(ItemFilter filter : this.liquidFilter){
             if(filter != null && filter.matches(stack))
                 return this.liquidFilterWhitelist;
@@ -225,6 +231,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     }
 
     public boolean matchesFluidFilter(FluidStack stack){
+        if(stack.getFluid().builtInRegistryHolder().is(TrashCans.FLUID_BLACKLIST))
+            return false;
         for(ItemFilter filter : this.liquidFilter){
             if(filter != null && filter.matches(stack))
                 return this.liquidFilterWhitelist;
