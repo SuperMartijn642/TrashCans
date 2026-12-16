@@ -27,6 +27,8 @@ public class EnergyTrashCanContainer extends TrashCanContainer {
                 .setter(s -> this.object.setEnergyItem(s))
                 .filter(TrashCanResourceHandlers::doesItemContainEnergy)
                 .inserter(s -> {
+                    if(!this.object.getEnergyItem().isEmpty())
+                        return 0;
                     int inserted = Math.min(s.getCount(), s.getMaxStackSize());
                     s = s.copy();
                     s.setCount(inserted);
@@ -61,7 +63,7 @@ public class EnergyTrashCanContainer extends TrashCanContainer {
         }else{
             Slot slot = this.getSlot(index);
             ItemStack stack = slot.getItem().copy();
-            if(this.moveItemStackTo(stack, 0, 1, false))
+            if(this.object.getEnergyItem().isEmpty() && this.moveItemStackTo(stack, 0, 1, false))
                 slot.set(stack);
         }
         return ItemStack.EMPTY;
