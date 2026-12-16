@@ -1,7 +1,9 @@
 package com.supermartijn642.trashcans.filter;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -14,6 +16,14 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
  * Created 12/19/2020 by SuperMartijn642
  */
 public class FluidFilterManager implements IFilterManager {
+
+    public static final String FILTER_ID = "fluid";
+
+    public static ItemFilter createFilter(FluidResource fluid){
+        if(fluid.isEmpty())
+            return null;
+        return new FluidFilter(fluid).setId(FILTER_ID);
+    }
 
     @Override
     public ItemFilter createFilter(ItemStack stack){
@@ -28,9 +38,14 @@ public class FluidFilterManager implements IFilterManager {
     private static class FluidFilter extends ItemFilter {
 
         FluidResource fluid;
+        private ItemStack representingItem;
 
         public FluidFilter(ItemStack stack){
             this.fluid = getFluid(stack);
+        }
+
+        public FluidFilter(FluidResource fluid){
+            this.fluid = fluid;
         }
 
         public FluidFilter(ValueInput input){
@@ -49,7 +64,15 @@ public class FluidFilterManager implements IFilterManager {
 
         @Override
         public ItemStack getRepresentingItem(){
-            return new ItemStack(BuiltInRegistries.ITEM.getOrThrow(this.fluid.getFluid().getBucket()));
+            if(this.representingItem == null){
+                this.representingItem = new ItemStack(BuiltInRegistries.ITEM.getOrThrow(this.fluid.getFluid().getBucket()));
+                // Use a named bucket for fluids without a bucket
+                if(this.representingItem.isEmpty()){
+                    this.representingItem = new ItemStack(Items.BUCKET);
+                    this.representingItem.set(DataComponents.ITEM_NAME, this.fluid.getHoverName());
+                }
+            }
+            return this.representingItem;
         }
 
         @Override
