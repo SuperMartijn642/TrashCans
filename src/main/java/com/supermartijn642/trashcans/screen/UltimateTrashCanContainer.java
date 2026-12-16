@@ -55,6 +55,8 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                 .setter(s -> this.object.setFluidItem(s))
                 .filter(s -> this.object.matchesFluidFilter(s) && TrashCanResourceHandlers.doesItemContainFluid(s))
                 .inserter(s -> {
+                    if(!this.object.getFluidItem().isEmpty())
+                        return 0;
                     int inserted = Math.min(s.getCount(), s.getMaxStackSize());
                     this.object.setFluidItem(s.copyWithCount(inserted));
                     return inserted;
@@ -77,6 +79,8 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                 .setter(s -> this.object.setEnergyItem(s))
                 .filter(TrashCanResourceHandlers::doesItemContainEnergy)
                 .inserter(s -> {
+                    if(!this.object.getEnergyItem().isEmpty())
+                        return 0;
                     int inserted = Math.min(s.getCount(), s.getMaxStackSize());
                     this.object.setEnergyItem(s.copyWithCount(inserted));
                     return inserted;
@@ -225,10 +229,10 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
             Slot slot = this.getSlot(index);
             ItemStack stack = slot.getItem().copy();
             if(TrashCanResourceHandlers.doesItemHaveFluidHandler(stack)){
-                if(this.moveItemStackTo(stack, 1, 2, false))
+                if(this.object.getFluidItem().isEmpty() && this.moveItemStackTo(stack, 1, 2, false))
                     slot.set(stack);
             }else if(TrashCanResourceHandlers.doesItemHaveEnergyHandler(stack)){
-                if(this.moveItemStackTo(stack, 2, 3, false))
+                if(this.object.getEnergyItem().isEmpty() && this.moveItemStackTo(stack, 2, 3, false))
                     slot.set(stack);
             }else{
                 if(!stack.isEmpty() && this.object.matchesItemFilter(stack)){
