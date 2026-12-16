@@ -38,9 +38,11 @@ public class MekanismCompatOn extends MekanismCompatOff {
         IChemicalHandler handler = stack.getCapability(Capabilities.CHEMICAL.item());
         if(handler == null)
             return false;
-        for(int i = 0; i < handler.getChemicalTanks(); i++)
-            if(!handler.getChemicalInTank(i).isEmpty())
+        for(int i = 0; i < handler.getChemicalTanks(); i++){
+            ChemicalStack chemical = handler.getChemicalInTank(i);
+            if(!chemical.isEmpty() && canVoid(chemical))
                 return true;
+        }
         return false;
     }
 
@@ -55,12 +57,18 @@ public class MekanismCompatOn extends MekanismCompatOff {
         if(handler == null)
             return false;
         boolean changed = false;
-        for(int tank = 0; tank < handler.getChemicalTanks(); tank++)
-            if(!handler.getChemicalInTank(tank).isEmpty()){
-                handler.extractChemical(handler.getChemicalInTank(tank), Action.EXECUTE);
+        for(int tank = 0; tank < handler.getChemicalTanks(); tank++){
+            ChemicalStack chemical = handler.getChemicalInTank(tank);
+            if(chemical.isEmpty() || !canVoid(chemical))
+                continue;
+            if(!handler.extractChemical(chemical, Action.EXECUTE).isEmpty())
                 changed = true;
-            }
+        }
         return changed;
+    }
+
+    private static boolean canVoid(ChemicalStack chemical){
+        return !chemical.isRadioactive() || TrashCansConfig.allowVoidingNuclearWaste.get();
     }
 
     @Override
@@ -87,7 +95,7 @@ public class MekanismCompatOn extends MekanismCompatOff {
 
             @Override
             public boolean isValid(int index, ChemicalStack gas){
-                if(gas.isRadioactive() && !TrashCansConfig.allowVoidingNuclearWaste.get())
+                if(!canVoid(gas))
                     return false;
 
                 for(int i = 0; i < 9; i++){
