@@ -115,7 +115,7 @@ public class TrashCanResourceHandlers {
 
         @Override
         protected SnapShot createSnapshot(){
-            return new SnapShot(this.entity.getDeletedItems().toArray(new ItemStack[0]));
+            return new SnapShot(this.entity.getDeletedItems().stream().map(ItemStack::copy).toArray(ItemStack[]::new));
         }
 
         @Override
