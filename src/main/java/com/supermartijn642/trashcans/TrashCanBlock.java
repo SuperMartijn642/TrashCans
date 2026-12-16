@@ -86,6 +86,14 @@ public class TrashCanBlock extends BaseBlock implements EntityHoldingBlock {
     }
 
     @Override
+    public void breakBlock(World level, BlockPos pos, IBlockState state){
+        TileEntity entity = level.getTileEntity(pos);
+        if(entity instanceof TrashCanBlockEntity)
+            ((TrashCanBlockEntity)entity).dropSlotItems();
+        super.breakBlock(level, pos, state);
+    }
+
+    @Override
     protected void appendItemInformation(ItemStack stack, IBlockAccess level, Consumer<ITextComponent> info, boolean advanced){
         info.accept(TextComponents.translation("trashcans." + Registries.BLOCKS.getIdentifier(this).getResourcePath() + ".info").color(TextFormatting.GRAY).get());
     }
