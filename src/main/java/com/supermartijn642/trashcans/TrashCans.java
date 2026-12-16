@@ -82,7 +82,7 @@ public class TrashCans implements ModInitializer {
 
     @Override
     public void onInitialize(){
-        LiquidTrashCanFilters.register(new FluidFilterManager(), "fluid");
+        LiquidTrashCanFilters.register(new FluidFilterManager(), FluidFilterManager.FILTER_ID);
         Compatibility.init();
     }
 
