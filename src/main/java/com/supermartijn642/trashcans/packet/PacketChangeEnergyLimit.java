@@ -1,6 +1,5 @@
 package com.supermartijn642.trashcans.packet;
 
-import com.supermartijn642.core.network.BlockEntityBasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import net.minecraft.network.PacketBuffer;
@@ -9,7 +8,7 @@ import net.minecraft.util.math.BlockPos;
 /**
  * Created 7/8/2020 by SuperMartijn642
  */
-public class PacketChangeEnergyLimit extends BlockEntityBasePacket<TrashCanBlockEntity> {
+public class PacketChangeEnergyLimit extends TrashCanPacket {
 
     private int amount;
 
