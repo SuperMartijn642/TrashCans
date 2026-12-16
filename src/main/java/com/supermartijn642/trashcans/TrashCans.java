@@ -18,6 +18,11 @@ import com.supermartijn642.trashcans.generators.*;
 import com.supermartijn642.trashcans.packet.*;
 import com.supermartijn642.trashcans.screen.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
@@ -37,6 +42,8 @@ public class TrashCans {
     }
 
     public static final PacketChannel CHANNEL = PacketChannel.create(MODID);
+    public static final Tag.Named<Item> ITEM_BLACKLIST = ItemTags.createOptional(identifier("blacklist"));
+    public static final Tag.Named<Fluid> FLUID_BLACKLIST = FluidTags.createOptional(identifier("blacklist"));
 
     @RegistryEntryAcceptor(namespace = MODID, identifier = "item_trash_can", registry = RegistryEntryAcceptor.Registry.BLOCKS)
     public static BaseBlock item_trash_can;
