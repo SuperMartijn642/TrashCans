@@ -24,6 +24,18 @@ public class TrashCanResourceHandlers {
         return false;
     }
 
+    public static boolean doesItemContainBlacklistedFluid(ItemStack stack){
+        IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
+        if(handler != null){
+            for(int tank = 0; tank < handler.getTanks(); tank++){
+                FluidStack fluid = handler.getFluidInTank(tank);
+                if(!fluid.isEmpty() && fluid.getFluid().is(TrashCans.FLUID_BLACKLIST))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
         return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
     }
