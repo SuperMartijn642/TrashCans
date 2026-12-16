@@ -1,6 +1,8 @@
 package com.supermartijn642.trashcans.filter;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -26,6 +28,7 @@ public class FluidFilterManager implements IFilterManager {
     private static class FluidFilter extends ItemFilter {
 
         FluidStack stack;
+        private ItemStack representingItem;
 
         public FluidFilter(ItemStack stack){
             this.stack = getFluid(stack);
@@ -46,7 +49,15 @@ public class FluidFilterManager implements IFilterManager {
 
         @Override
         public ItemStack getRepresentingItem(){
-            return new ItemStack(this.stack.getFluid().getBucket());
+            if(this.representingItem == null){
+                this.representingItem = new ItemStack(this.stack.getFluid().getBucket());
+                // Use a named bucket for fluids without a bucket
+                if(this.representingItem.isEmpty()){
+                    this.representingItem = new ItemStack(Items.BUCKET);
+                    this.representingItem.set(DataComponents.ITEM_NAME, this.stack.getDisplayName());
+                }
+            }
+            return this.representingItem;
         }
 
         @Override
@@ -61,10 +72,15 @@ public class FluidFilterManager implements IFilterManager {
 
         private static FluidStack getFluid(ItemStack stack){
             LazyOptional<IFluidHandlerItem> fluidHandler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-            return fluidHandler.filter(h -> h.getTanks() == 1)
-                .map(h -> h.getFluidInTank(0))
-                .filter(f -> !f.isEmpty())
-                .orElse(null);
+            IFluidHandlerItem handler = fluidHandler.orElse(null);
+            if(handler == null)
+                return null;
+            for(int i = 0; i < handler.getTanks(); i++){
+                FluidStack fluid = handler.getFluidInTank(i);
+                if(!fluid.isEmpty())
+                    return fluid;
+            }
+            return null;
         }
     }
 }
