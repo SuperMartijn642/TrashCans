@@ -1,15 +1,19 @@
 package com.supermartijn642.trashcans.compat.mekanism;
 
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
+import com.supermartijn642.trashcans.TrashCans;
 import com.supermartijn642.trashcans.TrashCansConfig;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import mekanism.api.Action;
+import mekanism.api.MekanismAPI;
+import mekanism.api.chemical.gas.Gas;
 import mekanism.api.chemical.gas.GasStack;
 import mekanism.api.chemical.gas.IGasHandler;
 import mekanism.api.chemical.gas.attribute.GasAttributes;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.registries.MekanismBlocks;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.Capability;
 
@@ -17,6 +21,8 @@ import net.minecraftforge.common.capabilities.Capability;
  * Created 12/19/2020 by SuperMartijn642
  */
 public class MekanismCompatOn extends MekanismCompatOff {
+
+    private static final TagKey<Gas> GAS_BLACKLIST = TagKey.create(MekanismAPI.gasRegistryName(), TrashCans.identifier("blacklist"));
 
     public MekanismCompatOn(){
         LiquidTrashCanFilters.register(new GasFilterManager(), "gas");
@@ -45,6 +51,18 @@ public class MekanismCompatOn extends MekanismCompatOff {
     }
 
     @Override
+    public boolean doesItemHaveBlacklistedGasStored(ItemStack stack){
+        return stack.getCapability(Capabilities.GAS_HANDLER).filter(handler -> {
+            for(int i = 0; i < handler.getTanks(); i++){
+                GasStack gas = handler.getChemicalInTank(i);
+                if(!gas.isEmpty() && gas.getType().is(GAS_BLACKLIST))
+                    return true;
+            }
+            return false;
+        }).isPresent();
+    }
+
+    @Override
     public boolean doesItemHaveGasHandler(ItemStack stack){
         return stack.getCapability(Capabilities.GAS_HANDLER).isPresent();
     }
@@ -55,7 +73,7 @@ public class MekanismCompatOn extends MekanismCompatOff {
             boolean changed = false;
             for(int tank = 0; tank < handler.getTanks(); tank++){
                 GasStack chemical = handler.getChemicalInTank(tank);
-                if(chemical.isEmpty() || !canVoid(chemical))
+                if(chemical.isEmpty() || !canVoid(chemical) || chemical.getType().is(GAS_BLACKLIST))
                     continue;
                 if(!handler.extractChemical(chemical, Action.EXECUTE).isEmpty())
                     changed = true;
@@ -93,6 +111,8 @@ public class MekanismCompatOn extends MekanismCompatOff {
             @Override
             public boolean isValid(int index, GasStack gas){
                 if(!canVoid(gas))
+                    return false;
+                if(gas.getType().is(GAS_BLACKLIST))
                     return false;
 
                 for(int i = 0; i < 9; i++){
