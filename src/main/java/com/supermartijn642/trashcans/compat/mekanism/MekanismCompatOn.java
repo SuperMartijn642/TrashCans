@@ -35,9 +35,11 @@ public class MekanismCompatOn extends MekanismCompatOff {
     @Override
     public boolean doesItemHaveGasStored(ItemStack stack){
         return stack.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).filter(handler -> {
-            for(int i = 0; i < handler.getTanks(); i++)
-                if(!handler.getChemicalInTank(i).isEmpty())
+            for(int i = 0; i < handler.getTanks(); i++){
+                GasStack chemical = handler.getChemicalInTank(i);
+                if(!chemical.isEmpty() && canVoid(chemical))
                     return true;
+            }
             return false;
         }).isPresent();
     }
@@ -51,13 +53,19 @@ public class MekanismCompatOn extends MekanismCompatOff {
     public boolean drainGasFromItem(ItemStack stack){
         return stack.getCapability(Capabilities.GAS_HANDLER_CAPABILITY).map(handler -> {
             boolean changed = false;
-            for(int tank = 0; tank < handler.getTanks(); tank++)
-                if(!handler.getChemicalInTank(tank).isEmpty()){
-                    handler.extractChemical(handler.getChemicalInTank(tank), Action.EXECUTE);
+            for(int tank = 0; tank < handler.getTanks(); tank++){
+                GasStack chemical = handler.getChemicalInTank(tank);
+                if(chemical.isEmpty() || !canVoid(chemical))
+                    continue;
+                if(!handler.extractChemical(chemical, Action.EXECUTE).isEmpty())
                     changed = true;
-                }
+            }
             return changed;
         }).orElse(false);
+    }
+
+    private static boolean canVoid(GasStack chemical){
+        return !chemical.has(GasAttributes.Radiation.class) || TrashCansConfig.allowVoidingNuclearWaste.get();
     }
 
     @Override
@@ -84,7 +92,7 @@ public class MekanismCompatOn extends MekanismCompatOff {
 
             @Override
             public boolean isValid(int index, GasStack gas){
-                if(gas.has(GasAttributes.Radiation.class) && !TrashCansConfig.allowVoidingNuclearWaste.get())
+                if(!canVoid(gas))
                     return false;
 
                 for(int i = 0; i < 9; i++){
