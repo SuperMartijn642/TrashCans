@@ -1,6 +1,5 @@
 package com.supermartijn642.trashcans.packet;
 
-import com.supermartijn642.core.network.BlockEntityBasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import io.netty.buffer.ByteBuf;
@@ -10,7 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 /**
  * Created 7/8/2020 by SuperMartijn642
  */
-public class PacketChangeEnergyLimit extends BlockEntityBasePacket<TrashCanBlockEntity> {
+public class PacketChangeEnergyLimit extends TrashCanPacket {
 
     private int amount;
 
