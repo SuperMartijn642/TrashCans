@@ -78,7 +78,7 @@ public class ItemTrashCanContainer extends TrashCanContainer {
                     .canInsert(false)
                     .extractor(amount -> {
                         ItemStack stack = this.object.getDeletedItem(index);
-                        int extracted = Math.min(amount, stack.getCount());
+                        int extracted = Math.min(amount, Math.min(stack.getCount(), stack.getMaxStackSize()));
                         if(extracted == stack.getCount())
                             this.object.removeDeletedItem(index);
                         else
