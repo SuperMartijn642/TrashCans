@@ -31,6 +31,17 @@ public class TrashCanResourceHandlers {
         return false;
     }
 
+    public static boolean doesItemContainBlacklistedFluid(ItemStack stack){
+        Storage<FluidVariant> storage = FluidStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack));
+        if(storage == null)
+            return false;
+        for(StorageView<FluidVariant> slot : storage){
+            if(!slot.isResourceBlank() && slot.getResource().getFluid().builtInRegistryHolder().is(TrashCans.FLUID_BLACKLIST))
+                return true;
+        }
+        return false;
+    }
+
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
         return FluidStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack)) != null;
     }
