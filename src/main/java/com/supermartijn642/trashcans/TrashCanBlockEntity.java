@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -67,8 +68,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
 
     @Override
     public void update(){
-        if(this.liquids && !this.liquidItem.isEmpty() && this.liquidItem.getItem() != Items.BUCKET){
-            ContainerItemContext context = ContainerItemContext.withConstant(this.liquidItem);
+        if(this.liquids && !this.liquidItem.isEmpty() && this.liquidItem.getCount() == 1 && this.liquidItem.getItem() != Items.BUCKET){
+            ContainerItemContext context = createItemContext(this.liquidItem);
             Storage<FluidVariant> storage = context.find(FluidStorage.ITEM);
             if(storage != null && storage.supportsExtraction()){
                 try(Transaction transaction = Transaction.openOuter()){
@@ -79,26 +80,50 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                     }
                     if(changed && (context.getItemVariant().isBlank() || context.getAmount() <= context.getItemVariant().getItem().getDefaultMaxStackSize())){
                         transaction.commit();
-                        this.liquidItem = context.getItemVariant().toStack((int)context.getAmount());
-                        this.dataChanged();
+                        ItemStack result = context.getItemVariant().toStack((int)context.getAmount());
+                        if(!ItemStack.matches(this.liquidItem, result)){
+                            this.liquidItem = result;
+                            this.dataChanged();
+                        }
                     }
                 }
             }
         }
-        if(this.energy && !this.energyItem.isEmpty()){
-            ContainerItemContext context = ContainerItemContext.withConstant(this.energyItem);
+        if(this.energy && !this.energyItem.isEmpty() && this.energyItem.getCount() == 1){
+            ContainerItemContext context = createItemContext(this.energyItem);
             EnergyStorage storage = context.find(EnergyStorage.ITEM);
             if(storage != null && storage.supportsExtraction() && storage.getAmount() > 0){
                 try(Transaction transaction = Transaction.openOuter()){
                     boolean changed = storage.supportsExtraction() && storage.extract(storage.getAmount(), transaction) > 0;
                     if(changed && (context.getItemVariant().isBlank() || context.getAmount() <= context.getItemVariant().getItem().getDefaultMaxStackSize())){
                         transaction.commit();
-                        this.energyItem = context.getItemVariant().toStack((int)context.getAmount());
-                        this.dataChanged();
+                        ItemStack result = context.getItemVariant().toStack((int)context.getAmount());
+                        if(!ItemStack.matches(this.energyItem, result)){
+                            this.energyItem = result;
+                            this.dataChanged();
+                        }
                     }
                 }
             }
         }
+    }
+
+    // Replacement for the removed ContainerItemContext#withInitial, as changes to a constant context's main slot are discarded
+    private static ContainerItemContext createItemContext(ItemStack stack){
+        SingleVariantStorage<ItemVariant> slot = new SingleVariantStorage<>() {
+            @Override
+            protected ItemVariant getBlankVariant(){
+                return ItemVariant.blank();
+            }
+
+            @Override
+            protected long getCapacity(ItemVariant variant){
+                return variant.getItem().getDefaultMaxStackSize();
+            }
+        };
+        slot.variant = ItemVariant.of(stack);
+        slot.amount = stack.getCount();
+        return ContainerItemContext.ofSingleSlot(slot);
     }
 
     public boolean handlesItems(){
