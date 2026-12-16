@@ -1,13 +1,12 @@
 package com.supermartijn642.trashcans.packet;
 
-import com.supermartijn642.core.network.BlockEntityBasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.math.BlockPos;
 
-public class PacketChangeItemFilter extends BlockEntityBasePacket<TrashCanBlockEntity> {
+public class PacketChangeItemFilter extends TrashCanPacket {
 
     private int filterSlot;
     private ItemStack stack;
