@@ -1,6 +1,5 @@
 package com.supermartijn642.trashcans.packet;
 
-import com.supermartijn642.core.network.BlockEntityBasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.filter.ItemFilter;
@@ -9,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
-public class PacketChangeLiquidFilter extends BlockEntityBasePacket<TrashCanBlockEntity> {
+public class PacketChangeLiquidFilter extends TrashCanPacket {
     private int filterSlot;
     private ItemFilter filter;
 
