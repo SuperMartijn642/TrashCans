@@ -2,6 +2,7 @@ package com.supermartijn642.trashcans.filter;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -10,6 +11,14 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
  * Created 12/19/2020 by SuperMartijn642
  */
 public class FluidFilterManager implements IFilterManager {
+
+    public static final String FILTER_ID = "fluid";
+
+    public static ItemFilter createFilter(FluidStack fluid){
+        if(fluid.isEmpty())
+            return null;
+        return new FluidFilter(fluid).setId(FILTER_ID);
+    }
 
     @Override
     public ItemFilter createFilter(ItemStack stack){
@@ -24,11 +33,16 @@ public class FluidFilterManager implements IFilterManager {
     private static class FluidFilter extends ItemFilter {
 
         FluidStack stack;
+        private ItemStack representingItem;
 
         public FluidFilter(ItemStack stack){
             this.stack = getFluid(stack);
             if(this.stack != null)
                 this.stack = this.stack.copy();
+        }
+
+        public FluidFilter(FluidStack stack){
+            this.stack = stack.copy();
         }
 
         public FluidFilter(CompoundTag compound){
@@ -44,7 +58,15 @@ public class FluidFilterManager implements IFilterManager {
 
         @Override
         public ItemStack getRepresentingItem(){
-            return new ItemStack(this.stack.getFluid().getBucket());
+            if(this.representingItem == null){
+                this.representingItem = new ItemStack(this.stack.getFluid().getBucket());
+                // Use a named bucket for fluids without a bucket
+                if(this.representingItem.isEmpty()){
+                    this.representingItem = new ItemStack(Items.BUCKET);
+                    this.representingItem.setHoverName(this.stack.getDisplayName());
+                }
+            }
+            return this.representingItem;
         }
 
         @Override
@@ -59,7 +81,14 @@ public class FluidFilterManager implements IFilterManager {
 
         private static FluidStack getFluid(ItemStack stack){
             IFluidHandler fluidHandler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-            return fluidHandler == null || fluidHandler.getTanks() != 1 || fluidHandler.getFluidInTank(0).isEmpty() ? null : fluidHandler.getFluidInTank(0);
+            if(fluidHandler == null)
+                return null;
+            for(int i = 0; i < fluidHandler.getTanks(); i++){
+                FluidStack fluid = fluidHandler.getFluidInTank(i);
+                if(!fluid.isEmpty())
+                    return fluid;
+            }
+            return null;
         }
     }
 }
