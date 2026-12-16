@@ -5,6 +5,8 @@ import com.supermartijn642.core.gui.BlockEntityBaseContainer;
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Created 7/11/2020 by SuperMartijn642
@@ -20,6 +22,15 @@ public abstract class TrashCanContainer extends BlockEntityBaseContainer<TrashCa
 
         this.addSlots();
         this.addPlayerSlots(21,this.height - 82);
+    }
+
+    protected boolean isDeletedItemSlot(int index){
+        return false;
+    }
+
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot){
+        return !this.isDeletedItemSlot(slot.index) && super.canTakeItemForPickAll(stack, slot);
     }
 
     public BlockPos getBlockEntityPos(){
