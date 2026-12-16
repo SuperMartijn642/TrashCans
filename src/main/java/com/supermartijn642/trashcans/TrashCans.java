@@ -19,7 +19,11 @@ import com.supermartijn642.trashcans.generators.*;
 import com.supermartijn642.trashcans.packet.*;
 import com.supermartijn642.trashcans.screen.*;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
 import org.slf4j.Logger;
 
 /**
@@ -35,6 +39,8 @@ public class TrashCans implements ModInitializer {
 
     public static final Logger LOGGER = CommonUtils.getLogger(MODID);
     public static final PacketChannel CHANNEL = PacketChannel.create(MODID);
+    public static final TagKey<Item> ITEM_BLACKLIST = TagKey.create(Registries.ITEM, identifier("blacklist"));
+    public static final TagKey<Fluid> FLUID_BLACKLIST = TagKey.create(Registries.FLUID, identifier("blacklist"));
 
     @RegistryEntryAcceptor(namespace = MODID, identifier = "item_trash_can", registry = RegistryEntryAcceptor.Registry.BLOCKS)
     public static BaseBlock item_trash_can;
