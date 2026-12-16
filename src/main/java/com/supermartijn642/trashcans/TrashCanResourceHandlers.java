@@ -1,9 +1,11 @@
 package com.supermartijn642.trashcans;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,6 +15,12 @@ import org.jetbrains.annotations.NotNull;
 public class TrashCanResourceHandlers {
 
     public static boolean doesItemContainFluid(ItemStack stack){
+        IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
+        if(handler != null){
+            for(int tank = 0; tank < handler.getTanks(); tank++)
+                if(!handler.getFluidInTank(tank).isEmpty())
+                    return true;
+        }
         return false;
     }
 
@@ -21,15 +29,16 @@ public class TrashCanResourceHandlers {
     }
 
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
-        return false;
+        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
     }
 
     public static boolean doesItemContainEnergy(ItemStack stack){
-        return false;
+        IEnergyStorage handler = stack.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+        return handler != null && handler.canExtract() && handler.getEnergyStored() > 0;
     }
 
     public static boolean doesItemHaveEnergyHandler(ItemStack stack){
-        return false;
+        return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
     }
 
     public static IItemHandler createItemHandler(TrashCanBlockEntity entity){
