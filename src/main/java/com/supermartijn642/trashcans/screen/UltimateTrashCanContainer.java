@@ -148,6 +148,8 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
                     .canInsert(false)
                     .canExtract(TrashCansConfig.retrieveDeletedItems.get())
                     .extractor(amount -> {
+                        if(index >= this.object.getDeletedItems().size())
+                            return ItemStack.EMPTY;
                         ItemStack stack = this.object.getDeletedItem(index);
                         int extracted = Math.min(amount, Math.min(stack.getCount(), stack.getMaxStackSize()));
                         ItemStack extractedStack = stack.copy();
@@ -222,6 +224,8 @@ public class UltimateTrashCanContainer extends TrashCanContainer {
             }
         }else if(index >= 21 && index < 21 + TrashCanBlockEntity.MAX_DELETED_ITEMS){
             if(!TrashCansConfig.retrieveDeletedItems.get())
+                return ItemStack.EMPTY;
+            if(index - 21 >= this.object.getDeletedItems().size())
                 return ItemStack.EMPTY;
             ItemStack stack = this.object.getDeletedItem(index - 21).copy();
             if(this.mergeItemStack(stack, 21 + TrashCanBlockEntity.MAX_DELETED_ITEMS, this.inventorySlots.size(), true)){
