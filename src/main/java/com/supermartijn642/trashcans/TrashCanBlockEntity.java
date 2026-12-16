@@ -219,6 +219,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                 }
             }
         }
+        if(stack.getCount() > stack.getMaxStackSize())
+            stack.setCount(stack.getMaxStackSize());
         this.deletedItems.addFirst(stack);
         if(this.deletedItems.size() > MAX_DELETED_ITEMS)
             this.deletedItems.removeLast();
