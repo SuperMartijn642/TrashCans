@@ -1,3 +1,6 @@
+### Trash Cans 1.1.3.1
+- Fixed crash on startup with Mekanism on Minecraft 1.20.1
+
 ### Trash Cans 1.1.3
 - Added item, fluid, and gas tags `trashcans:blacklist` to prevent things from being voided
 - Fixed the liquid trash can slot voiding radioactive chemicals when 'allowVoidingNuclearWaste' is disabled
