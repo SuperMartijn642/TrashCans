@@ -22,7 +22,7 @@ import net.minecraftforge.common.capabilities.Capability;
  */
 public class MekanismCompatOn extends MekanismCompatOff {
 
-    private static final TagKey<Gas> GAS_BLACKLIST = TagKey.create(MekanismAPI.gasRegistryName(), TrashCans.identifier("blacklist"));
+    private static final TagKey<Gas> GAS_BLACKLIST = TagKey.create(MekanismAPI.GAS_REGISTRY_NAME, TrashCans.identifier("blacklist"));
 
     public MekanismCompatOn(){
         LiquidTrashCanFilters.register(new GasFilterManager(), "gas");
