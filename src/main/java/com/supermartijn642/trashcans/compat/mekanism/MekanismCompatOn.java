@@ -70,8 +70,8 @@ public class MekanismCompatOn extends MekanismCompatOff {
             for(int tank = 0; tank < handler.getGasTankCount(); tank++){
                 GasStack gas = handler.getGasInTank(tank);
                 if(!gas.isEmpty() && !GAS_BLACKLIST.contains(gas.getType())){
-                    handler.extractGas(gas, Action.EXECUTE);
-                    changed = true;
+                    if(!handler.extractGas(gas, Action.EXECUTE).isEmpty())
+                        changed = true;
                 }
             }
             return changed;
