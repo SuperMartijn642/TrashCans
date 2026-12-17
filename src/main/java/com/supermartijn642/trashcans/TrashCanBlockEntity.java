@@ -76,8 +76,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                 for(int tank = 0; tank < fluidHandler.getTanks(); tank++){
                     FluidStack fluid = fluidHandler.getFluidInTank(tank);
                     if(!fluid.isEmpty() && !TrashCans.FLUID_BLACKLIST.contains(fluid.getFluid())){
-                        fluidHandler.drain(fluid, IFluidHandler.FluidAction.EXECUTE);
-                        changed = true;
+                        if(!fluidHandler.drain(fluid, IFluidHandler.FluidAction.EXECUTE).isEmpty())
+                            changed = true;
                     }
                 }
                 if(changed){
@@ -90,8 +90,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
         }
         if(this.energy && !this.energyItem.isEmpty()){
             TrashCanBlockEntity.this.energyItem.getCapability(CapabilityEnergy.ENERGY).ifPresent(energyStorage -> {
-                energyStorage.extractEnergy(energyStorage.getEnergyStored(), false);
-                TrashCanBlockEntity.this.dataChanged();
+                if(energyStorage.extractEnergy(energyStorage.getEnergyStored(), false) > 0)
+                    TrashCanBlockEntity.this.dataChanged();
             });
         }
     }
