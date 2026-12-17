@@ -79,8 +79,9 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                         boolean changed = false;
                         for(IFluidTankProperties property : properties)
                             if(property.getContents() != null && property.canDrain() && property.getContents().amount > 0){
-                                fluidHandler.drain(property.getContents(), true);
-                                changed = true;
+                                FluidStack drained = fluidHandler.drain(property.getContents(), true);
+                                if(drained != null && drained.amount > 0)
+                                    changed = true;
                             }
                         if(changed){
                             this.liquidItem = fluidHandler.getContainer();
