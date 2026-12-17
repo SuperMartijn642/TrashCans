@@ -1,3 +1,21 @@
+### Trash Cans 1.1.3
+- Added item, fluid, and chemical tags `trashcans:blacklist` to prevent things from being voided
+- Fixed simulated inserts from automation growing the newest deleted item, leading to item duplication
+- Fixed the liquid trash can slot voiding radioactive chemicals when 'allowVoidingNuclearWaste' is disabled
+- Fixed NeoForge version requirement allowing versions the mod doesn't support
+- Fixed Minecraft version range overlapping with other versions of the mod
+- Fixed item filters checking item data for hoppers and pipes but not for players
+- Fixed items in liquid and energy slots being lost when breaking a trash can
+- Fixed taking deleted items giving stacks larger than the maximum stack size
+- Fixed double-clicking in the trash can screen taking back deleted items
+- Fixed server not enforcing the 'retrieveDeletedItems' config option
+- Fixed modified clients being able to change trash can settings from anywhere
+- Fixed error when taking a deleted item that another player had just taken
+- Fixed items dragged or swapped into the trash slot not showing up in the deleted items
+- Fixed adding more of the same item to liquid and energy trash can slots losing items
+- Fixed fluid filters not showing fluids without a bucket
+- Fixed fluids without a bucket not being draggable from JEI into fluid filters
+
 ### Trash Cans 1.1.2a
 - Fixed missing texture for advancement backgrounds
 
