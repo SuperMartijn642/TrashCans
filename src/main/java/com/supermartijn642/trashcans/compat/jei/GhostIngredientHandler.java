@@ -9,11 +9,13 @@ import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import com.supermartijn642.trashcans.packet.PacketChangeItemFilter;
 import com.supermartijn642.trashcans.packet.PacketChangeLiquidFilter;
 import com.supermartijn642.trashcans.screen.*;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
+import mezz.jei.api.ingredients.ITypedIngredient;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +24,7 @@ import java.util.function.Consumer;
 public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanWidgetContainerScreen> {
 
     @Override
-    public <I> List<Target<I>> getTargets(TrashCanWidgetContainerScreen screen, I ingredient, boolean doStart){
+    public <I> List<Target<I>> getTargetsTyped(TrashCanWidgetContainerScreen screen, ITypedIngredient<I> ingredient, boolean doStart){
         // Get the widget and container from the screen
         TrashCanScreen<?> widget = screen.getWidget();
         TrashCanContainer container = screen.getContainer();
@@ -46,7 +48,7 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
         List<Target<I>> targets = new ArrayList<>();
 
         // Add a target for each item filter slot
-        if(ingredient instanceof ItemStack){
+        if(ingredient.getType() == VanillaTypes.ITEM_STACK){
             for(int i = 0; i < itemFilterSlots.size(); i++){
                 int index = i;
                 Slot slot = itemFilterSlots.get(i);
@@ -89,13 +91,13 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
         return targets;
     }
 
-    private static ItemFilter createFluidFilter(Object ingredient){
-        if(ingredient instanceof ItemStack)
-            return LiquidTrashCanFilters.createFilter((ItemStack)ingredient);
-        if(ingredient instanceof FluidStack)
-            return FluidFilterManager.createFilter((FluidStack)ingredient);
-        if(Compatibility.MEKANISM.isGasStack(ingredient))
-            return LiquidTrashCanFilters.createFilter(Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient));
+    private static ItemFilter createFluidFilter(ITypedIngredient<?> ingredient){
+        if(ingredient.getType() == VanillaTypes.ITEM_STACK)
+            return LiquidTrashCanFilters.createFilter(ingredient.getIngredient(VanillaTypes.ITEM_STACK).get());
+        if(ingredient.getType() == ForgeTypes.FLUID_STACK)
+            return FluidFilterManager.createFilter(ingredient.getIngredient(ForgeTypes.FLUID_STACK).get());
+        if(Compatibility.MEKANISM.isGasStack(ingredient.getIngredient()))
+            return LiquidTrashCanFilters.createFilter(Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient.getIngredient()));
         return null;
     }
 
