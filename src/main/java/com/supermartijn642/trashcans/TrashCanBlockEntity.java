@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.TickableBlockEntity;
-import com.supermartijn642.trashcans.compat.Compatibility;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import com.supermartijn642.trashcans.util.MutableItemAccess;
@@ -57,7 +56,6 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     public final ResourceHandler<ItemResource> itemHandler = TrashCanResourceHandlers.createItemHandler(this);
     public final ResourceHandler<FluidResource> fluidHandler = TrashCanResourceHandlers.createFluidHandler(this);
     public final EnergyHandler energyHandler = TrashCanResourceHandlers.createEnergyHandler(this);
-    public final Object gasHandler = Compatibility.MEKANISM.createGasHandler(this);
 
     private final boolean items;
     private final ArrayList<ItemStack> itemFilter = new ArrayList<>();
@@ -106,8 +104,6 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                 this.liquidItem = this.itemAccess.getStack();
                 this.dataChanged();
             }
-            if(Compatibility.MEKANISM.drainGasFromItem(this.liquidItem))
-                this.dataChanged();
         }
         if(this.energy && !this.energyItem.isEmpty()){
             this.itemAccess.setStack(this.energyItem);
