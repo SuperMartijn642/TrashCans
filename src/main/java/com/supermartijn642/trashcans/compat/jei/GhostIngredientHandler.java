@@ -2,7 +2,6 @@ package com.supermartijn642.trashcans.compat.jei;
 
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import com.supermartijn642.trashcans.TrashCans;
-import com.supermartijn642.trashcans.compat.Compatibility;
 import com.supermartijn642.trashcans.filter.FluidFilterManager;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
@@ -97,8 +96,6 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<TrashCanW
             return LiquidTrashCanFilters.createFilter(ingredient.getIngredient(VanillaTypes.ITEM_STACK).get());
         if(ingredient.getType() == NeoForgeTypes.FLUID_STACK)
             return FluidFilterManager.createFilter(FluidResource.of(ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).get()));
-        if(Compatibility.MEKANISM.isGasStack(ingredient.getIngredient()))
-            return LiquidTrashCanFilters.createFilter(Compatibility.MEKANISM.getChemicalTankForGasStack(ingredient.getIngredient()));
         return null;
     }
 

@@ -12,7 +12,6 @@ import com.supermartijn642.core.network.PacketDirection;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
 import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
-import com.supermartijn642.trashcans.compat.Compatibility;
 import com.supermartijn642.trashcans.filter.FluidFilterManager;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import com.supermartijn642.trashcans.generators.*;
@@ -90,7 +89,6 @@ public class TrashCans {
 
     public void init(FMLCommonSetupEvent e){
         LiquidTrashCanFilters.register(new FluidFilterManager(), FluidFilterManager.FILTER_ID);
-        Compatibility.init();
     }
 
     private static void register(){
