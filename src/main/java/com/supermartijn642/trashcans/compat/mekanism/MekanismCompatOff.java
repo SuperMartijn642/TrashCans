@@ -2,8 +2,10 @@ package com.supermartijn642.trashcans.compat.mekanism;
 
 import com.supermartijn642.trashcans.TrashCanBlockEntity;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 /**
  * Created 12/19/2020 by SuperMartijn642
@@ -18,7 +20,7 @@ public class MekanismCompatOff {
         return null;
     }
 
-    public boolean doesItemHaveGasStored(ItemStack stack){
+    public boolean doesItemHaveGasStored(ItemStack stack, RegistryAccess registries){
         return false;
     }
 
@@ -30,8 +32,7 @@ public class MekanismCompatOff {
         return false;
     }
 
-    public boolean drainGasFromItem(ItemStack stack){
-        return false;
+    public void drainGasFromItem(ItemAccess access, RegistryAccess registries){
     }
 
     public Object createGasHandler(TrashCanBlockEntity entity){

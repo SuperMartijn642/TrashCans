@@ -1,6 +1,7 @@
 package com.supermartijn642.trashcans;
 
 import com.supermartijn642.trashcans.compat.Compatibility;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  */
 public class TrashCanResourceHandlers {
 
-    public static boolean doesItemContainFluid(ItemStack stack){
+    public static boolean doesItemContainFluid(ItemStack stack, RegistryAccess registries){
         ResourceHandler<FluidResource> handler = stack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(stack));
         if(handler != null){
             for(int i = 0; i < handler.size(); i++){
@@ -25,7 +26,7 @@ public class TrashCanResourceHandlers {
                     return true;
             }
         }
-        return Compatibility.MEKANISM.doesItemHaveGasStored(stack);
+        return Compatibility.MEKANISM.doesItemHaveGasStored(stack, registries);
     }
 
     public static boolean doesItemContainBlacklistedFluid(ItemStack stack){

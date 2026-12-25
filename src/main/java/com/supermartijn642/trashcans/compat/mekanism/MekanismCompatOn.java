@@ -5,24 +5,32 @@ import com.supermartijn642.trashcans.TrashCans;
 import com.supermartijn642.trashcans.TrashCansConfig;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
-import mekanism.api.Action;
-import mekanism.api.MekanismAPI;
+import mekanism.api.MekanismRegistries;
 import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.chemical.IChemicalHandler;
 import mekanism.common.capabilities.Capabilities;
+import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Created 12/19/2020 by SuperMartijn642
  */
 public class MekanismCompatOn extends MekanismCompatOff {
 
-    private static final TagKey<Chemical> GAS_BLACKLIST = TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, TrashCans.identifier("blacklist"));
+    private static final TagKey<Chemical> GAS_BLACKLIST = TagKey.create(MekanismRegistries.Keys.CHEMICAL, TrashCans.identifier("blacklist"));
 
     public MekanismCompatOn(){
         LiquidTrashCanFilters.register(new GasFilterManager(), "gas");
@@ -40,13 +48,13 @@ public class MekanismCompatOn extends MekanismCompatOff {
     }
 
     @Override
-    public boolean doesItemHaveGasStored(ItemStack stack){
-        IChemicalHandler handler = stack.getCapability(Capabilities.CHEMICAL.item());
+    public boolean doesItemHaveGasStored(ItemStack stack, RegistryAccess registries){
+        ResourceHandler<ChemicalResource> handler = stack.getCapability(Capabilities.CHEMICAL.item(), ItemAccess.forStack(stack));
         if(handler == null)
             return false;
-        for(int i = 0; i < handler.getChemicalTanks(); i++){
-            ChemicalStack chemical = handler.getChemicalInTank(i);
-            if(!chemical.isEmpty() && canVoid(chemical))
+        for(int i = 0; i < handler.size(); i++){
+            ChemicalResource chemical = handler.getResource(i);
+            if(!chemical.isEmpty() && handler.getAmountAsInt(i) > 0 && canVoid(chemical, registries))
                 return true;
         }
         return false;
@@ -54,12 +62,12 @@ public class MekanismCompatOn extends MekanismCompatOff {
 
     @Override
     public boolean doesItemHaveBlacklistedGasStored(ItemStack stack){
-        IChemicalHandler handler = stack.getCapability(Capabilities.CHEMICAL.item());
+        ResourceHandler<ChemicalResource> handler = stack.getCapability(Capabilities.CHEMICAL.item(), ItemAccess.forStack(stack));
         if(handler == null)
             return false;
-        for(int i = 0; i < handler.getChemicalTanks(); i++){
-            ChemicalStack gas = handler.getChemicalInTank(i);
-            if(!gas.isEmpty() && gas.is(GAS_BLACKLIST))
+        for(int i = 0; i < handler.size(); i++){
+            ChemicalResource chemical = handler.getResource(i);
+            if(!chemical.isEmpty() && chemical.is(GAS_BLACKLIST))
                 return true;
         }
         return false;
@@ -67,78 +75,32 @@ public class MekanismCompatOn extends MekanismCompatOff {
 
     @Override
     public boolean doesItemHaveGasHandler(ItemStack stack){
-        return stack.getCapability(Capabilities.CHEMICAL.item()) != null;
+        return stack.getCapability(Capabilities.CHEMICAL.item(), ItemAccess.forStack(stack)) != null;
     }
 
     @Override
-    public boolean drainGasFromItem(ItemStack stack){
-        IChemicalHandler handler = stack.getCapability(Capabilities.CHEMICAL.item());
+    public void drainGasFromItem(ItemAccess access, RegistryAccess registries){
+        ResourceHandler<ChemicalResource> handler = access.getCapability(Capabilities.CHEMICAL.item());
         if(handler == null)
-            return false;
-        boolean changed = false;
-        for(int tank = 0; tank < handler.getChemicalTanks(); tank++){
-            ChemicalStack chemical = handler.getChemicalInTank(tank);
-            if(chemical.isEmpty() || !canVoid(chemical) || chemical.is(GAS_BLACKLIST))
-                continue;
-            if(!handler.extractChemical(chemical, Action.EXECUTE).isEmpty())
-                changed = true;
+            return;
+        try(Transaction transaction = Transaction.openRoot()){
+            for(int i = 0; i < handler.size(); i++){
+                int amount = handler.getAmountAsInt(i);
+                ChemicalResource chemical = handler.getResource(i);
+                if(amount > 0 && !chemical.isEmpty() && canVoid(chemical, registries) && !chemical.is(GAS_BLACKLIST))
+                    handler.extract(i, chemical, amount, transaction);
+            }
+            transaction.commit();
         }
-        return changed;
     }
 
-    private static boolean canVoid(ChemicalStack chemical){
-        return !chemical.isRadioactive() || TrashCansConfig.allowVoidingNuclearWaste.get();
+    private static boolean canVoid(ChemicalResource chemical, @Nullable RegistryAccess registries){
+        return !chemical.isRadioactive(registries) || TrashCansConfig.allowVoidingNuclearWaste.get();
     }
 
     @Override
     public Object createGasHandler(TrashCanBlockEntity entity){
-        return new IChemicalHandler() {
-            @Override
-            public int getChemicalTanks(){
-                return 1;
-            }
-
-            @Override
-            public ChemicalStack getChemicalInTank(int index){
-                return ChemicalStack.EMPTY;
-            }
-
-            @Override
-            public void setChemicalInTank(int index, ChemicalStack gas){
-            }
-
-            @Override
-            public long getChemicalTankCapacity(int index){
-                return Integer.MAX_VALUE;
-            }
-
-            @Override
-            public boolean isValid(int index, ChemicalStack gas){
-                if(!canVoid(gas))
-                    return false;
-                if(gas.is(GAS_BLACKLIST))
-                    return false;
-
-                for(int i = 0; i < 9; i++){
-                    ItemFilter filter = entity.getFluidFilter(i);
-                    if(filter != null && filter.matches(gas))
-                        return entity.isFluidFilterWhitelist();
-                }
-                return !entity.isFluidFilterWhitelist();
-            }
-
-            @Override
-            public ChemicalStack insertChemical(int index, ChemicalStack gasStack, Action action){
-                if(this.isValid(index, gasStack))
-                    return ChemicalStack.EMPTY;
-                return gasStack;
-            }
-
-            @Override
-            public ChemicalStack extractChemical(int index, long amount, Action action){
-                return ChemicalStack.EMPTY;
-            }
-        };
+        return new TrashCanGasHandler(entity);
     }
 
     @Override
@@ -148,11 +110,72 @@ public class MekanismCompatOn extends MekanismCompatOff {
 
     @Override
     public ItemStack getChemicalTankForGasStack(Object gasStack){
-        ItemStack stack = new ItemStack(MekanismBlocks.CREATIVE_CHEMICAL_TANK);
-        IChemicalHandler handler = stack.getCapability(Capabilities.CHEMICAL.item());
-        ChemicalStack gas = ((ChemicalStack)gasStack).copy();
-        gas.setAmount(handler.getChemicalTankCapacity(0));
-        handler.setChemicalInTank(0, gas);
-        return stack;
+        return ContainerType.CHEMICAL.getFilledVariant(MekanismBlocks.CREATIVE_CHEMICAL_TANK.getItemHolder(), ((ChemicalStack)gasStack).typeHolder(), null);
+    }
+
+    private static class TrashCanGasHandler implements ResourceHandler<ChemicalResource> {
+
+        private final TrashCanBlockEntity entity;
+
+        private TrashCanGasHandler(TrashCanBlockEntity entity){
+            this.entity = entity;
+        }
+
+        @Override
+        public int size(){
+            return 1;
+        }
+
+        @Override
+        public ChemicalResource getResource(int index){
+            return ChemicalResource.EMPTY;
+        }
+
+        @Override
+        public long getAmountAsLong(int index){
+            return 0;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, ChemicalResource resource){
+            return Long.MAX_VALUE;
+        }
+
+        @Override
+        public boolean isValid(int index, ChemicalResource resource){
+            Level level = this.entity.getLevel();
+            if(!canVoid(resource, level == null ? null : level.registryAccess()))
+                return false;
+            if(resource.is(GAS_BLACKLIST))
+                return false;
+
+            for(int i = 0; i < 9; i++){
+                ItemFilter filter = this.entity.getFluidFilter(i);
+                if(filter != null && filter.matches(resource))
+                    return this.entity.isFluidFilterWhitelist();
+            }
+            return !this.entity.isFluidFilterWhitelist();
+        }
+
+        @Override
+        public int insert(int index, ChemicalResource resource, int amount, TransactionContext transaction){
+            return this.insert(resource, amount, transaction);
+        }
+
+        @Override
+        public int insert(ChemicalResource resource, int amount, TransactionContext transaction){
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            return this.isValid(0, resource) ? amount : 0;
+        }
+
+        @Override
+        public int extract(int index, ChemicalResource resource, int amount, TransactionContext transaction){
+            return 0;
+        }
+
+        @Override
+        public int extract(ChemicalResource resource, int amount, TransactionContext transaction){
+            return 0;
+        }
     }
 }

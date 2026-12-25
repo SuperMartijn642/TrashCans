@@ -102,12 +102,11 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                     transaction.commit();
                 }
             }
+            Compatibility.MEKANISM.drainGasFromItem(this.itemAccess, this.level.registryAccess());
             if(!this.itemAccess.matches(this.liquidItem)){
                 this.liquidItem = this.itemAccess.getStack();
                 this.dataChanged();
             }
-            if(Compatibility.MEKANISM.drainGasFromItem(this.liquidItem))
-                this.dataChanged();
         }
         if(this.energy && !this.energyItem.isEmpty()){
             this.itemAccess.setStack(this.energyItem);

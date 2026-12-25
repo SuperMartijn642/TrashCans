@@ -30,7 +30,7 @@ public class LiquidTrashCanContainer extends TrashCanContainer {
                 .position(93, 25)
                 .getter(() -> this.object.getFluidItem())
                 .setter(s -> this.object.setFluidItem(s))
-                .filter(s -> this.object.matchesFluidFilter(s) && TrashCanResourceHandlers.doesItemContainFluid(s))
+                .filter(s -> this.object.matchesFluidFilter(s) && TrashCanResourceHandlers.doesItemContainFluid(s, this.level.registryAccess()))
                 .inserter(s -> {
                     if(!this.object.getFluidItem().isEmpty())
                         return 0;

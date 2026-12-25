@@ -64,3 +64,10 @@ type = "required"
 versionRange = "${config_library_dependency}"
 ordering = "NONE"
 side = "BOTH"
+# Add an optional dependency on Mekanism
+[[dependencies.${ mod_id }]]
+modId = "mekanism"
+type = "optional"
+versionRange = "${mekanism_dependency}"
+ordering = "NONE"
+side = "BOTH"
