@@ -1,6 +1,5 @@
 package com.supermartijn642.trashcans;
 
-import com.supermartijn642.trashcans.compat.Compatibility;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
@@ -22,7 +21,7 @@ public class TrashCanResourceHandlers {
                 if(!handler.getFluidInTank(tank).isEmpty())
                     return true;
         }
-        return Compatibility.MEKANISM.doesItemHaveGasStored(stack);
+        return false;
     }
 
     public static boolean doesItemContainBlacklistedFluid(ItemStack stack){
@@ -34,12 +33,11 @@ public class TrashCanResourceHandlers {
                     return true;
             }
         }
-        return Compatibility.MEKANISM.doesItemHaveBlacklistedGasStored(stack);
+        return false;
     }
 
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
-        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent()
-            || Compatibility.MEKANISM.doesItemHaveGasHandler(stack);
+        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
     }
 
     public static boolean doesItemContainEnergy(ItemStack stack){

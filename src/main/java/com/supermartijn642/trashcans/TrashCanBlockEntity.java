@@ -2,7 +2,6 @@ package com.supermartijn642.trashcans;
 
 import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.TickableBlockEntity;
-import com.supermartijn642.trashcans.compat.Compatibility;
 import com.supermartijn642.trashcans.filter.ItemFilter;
 import com.supermartijn642.trashcans.filter.LiquidTrashCanFilters;
 import net.minecraft.core.BlockPos;
@@ -40,7 +39,6 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     private final IItemHandler itemHandler = TrashCanResourceHandlers.createItemHandler(this);
     private final IFluidHandler fluidHandler = TrashCanResourceHandlers.createFluidHandler(this);
     private final IEnergyStorage energyHandler = TrashCanResourceHandlers.createEnergyHandler(this);
-    private final Object gasHandler = Compatibility.MEKANISM.createGasHandler(this);
 
     private final boolean items;
     private final ArrayList<ItemStack> itemFilter = new ArrayList<>();
@@ -84,8 +82,6 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
                     this.dataChanged();
                 }
             });
-            if(Compatibility.MEKANISM.drainGasFromItem(this.liquidItem))
-                this.dataChanged();
         }
         if(this.energy && !this.energyItem.isEmpty()){
             TrashCanBlockEntity.this.energyItem.getCapability(ForgeCapabilities.ENERGY).ifPresent(energyStorage -> {
@@ -277,12 +273,8 @@ public class TrashCanBlockEntity extends BaseBlockEntity implements TickableBloc
     public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side){
         if(this.items && cap == ForgeCapabilities.ITEM_HANDLER)
             return LazyOptional.of(() -> this.itemHandler).cast();
-        if(this.liquids){
-            if(cap == ForgeCapabilities.FLUID_HANDLER)
-                return LazyOptional.of(() -> this.fluidHandler).cast();
-            if(Compatibility.MEKANISM.isInstalled() && cap == Compatibility.MEKANISM.getGasHandlerCapability())
-                return LazyOptional.of(() -> this.gasHandler).cast();
-        }
+        if(this.liquids && cap == ForgeCapabilities.FLUID_HANDLER)
+            return LazyOptional.of(() -> this.fluidHandler).cast();
         if(this.energy && cap == ForgeCapabilities.ENERGY)
             return LazyOptional.of(() -> this.energyHandler).cast();
         return LazyOptional.empty();
