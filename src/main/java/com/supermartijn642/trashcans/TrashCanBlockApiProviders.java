@@ -1,6 +1,5 @@
 package com.supermartijn642.trashcans;
 
-import com.supermartijn642.trashcans.compat.Compatibility;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -20,10 +19,6 @@ public class TrashCanBlockApiProviders {
             event.registerBlockEntity(Capabilities.Fluid.BLOCK, TrashCans.ultimate_trash_can_tile, (entity, side) -> entity.fluidHandler);
             event.registerBlockEntity(Capabilities.Energy.BLOCK, TrashCans.energy_trash_can_tile, (entity, side) -> entity.energyHandler);
             event.registerBlockEntity(Capabilities.Energy.BLOCK, TrashCans.ultimate_trash_can_tile, (entity, side) -> entity.energyHandler);
-            if(Compatibility.MEKANISM.isInstalled()){
-                event.registerBlockEntity(Compatibility.MEKANISM.getGasHandlerCapability(), TrashCans.liquid_trash_can_tile, (entity, side) -> entity.gasHandler);
-                event.registerBlockEntity(Compatibility.MEKANISM.getGasHandlerCapability(), TrashCans.ultimate_trash_can_tile, (entity, side) -> entity.gasHandler);
-            }
         });
     }
 }
