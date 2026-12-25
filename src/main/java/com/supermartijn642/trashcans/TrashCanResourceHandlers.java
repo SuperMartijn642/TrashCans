@@ -1,6 +1,5 @@
 package com.supermartijn642.trashcans;
 
-import com.supermartijn642.trashcans.compat.Compatibility;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -25,7 +24,7 @@ public class TrashCanResourceHandlers {
                     return true;
             }
         }
-        return Compatibility.MEKANISM.doesItemHaveGasStored(stack);
+        return false;
     }
 
     public static boolean doesItemContainBlacklistedFluid(ItemStack stack){
@@ -37,12 +36,11 @@ public class TrashCanResourceHandlers {
                     return true;
             }
         }
-        return Compatibility.MEKANISM.doesItemHaveBlacklistedGasStored(stack);
+        return false;
     }
 
     public static boolean doesItemHaveFluidHandler(ItemStack stack){
-        return stack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(stack)) != null
-            || Compatibility.MEKANISM.doesItemHaveGasHandler(stack);
+        return stack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(stack)) != null;
     }
 
     public static boolean doesItemContainEnergy(ItemStack stack){
