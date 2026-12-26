@@ -1,3 +1,6 @@
+### Trash Cans 1.1.3.1
+- Fixed crash on startup with Mekanism 10.8
+
 ### Trash Cans 1.1.3
 - Added item, fluid, and chemical tags `trashcans:blacklist` to prevent things from being voided
 - Fixed NeoForge version requirement allowing versions the mod doesn't support
