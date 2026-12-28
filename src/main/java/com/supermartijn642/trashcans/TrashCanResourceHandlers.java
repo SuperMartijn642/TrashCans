@@ -109,7 +109,7 @@ public class TrashCanResourceHandlers {
         @Override
         public int insert(ItemResource resource, int amount, TransactionContext transaction){
             TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-            if(!this.isValid(0, resource))
+            if(amount == 0 || !this.isValid(0, resource))
                 return 0;
             this.updateSnapshots(transaction);
             this.entity.pushDeletedItem(resource.toStack(amount));
