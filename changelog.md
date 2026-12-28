@@ -1,3 +1,6 @@
+### Trash Cans 1.1.3.2
+- Fixed automation sometimes adding empty stacks to the deleted items
+
 ### Trash Cans 1.1.3.1
 - Fixed crash on startup with Mekanism 10.8
 
