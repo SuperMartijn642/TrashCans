@@ -1,3 +1,6 @@
+### Trash Cans 1.1.3.1
+- Fixed automation sometimes adding empty stacks to the deleted items
+
 ### Trash Cans 1.1.3
 - Added item, fluid, and chemical tags `trashcans:blacklist` to prevent things from being voided
 - Fixed simulated inserts from automation growing the newest deleted item, leading to item duplication
