@@ -83,7 +83,7 @@ public class TrashCanResourceHandlers {
         @Override
         public long insert(ItemVariant resource, long amount, TransactionContext transaction){
             StoragePreconditions.notBlankNotNegative(resource, amount);
-            if(!this.entity.matchesItemFilter(resource))
+            if(amount == 0 || !this.entity.matchesItemFilter(resource))
                 return 0;
             this.updateSnapshots(transaction);
             this.entity.pushDeletedItem(resource.toStack((int)Math.min(amount, Integer.MAX_VALUE))); // This may discard some items, but if the amount is greater than what an int can hold, it shouldn't matter anyway
